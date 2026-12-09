@@ -18,6 +18,11 @@ only used internally, and Nemo rings and fields work directly as Singular coeffi
 rings, and all the coercions and ad hoc functions that one would expect to be present
 are implemented.
 
+Prime fields are mapped to Singular's native `N_ZpField` representation instead of
+the generic wrapper. This applies to every supported prime size; Singular selects a
+machine-integer or GMP-backed coefficient implementation internally. Non-prime finite
+fields continue to use their specialised or generic wrappers.
+
 The Singular.jl `n_RingElem` (resp. `n_FieldElem`) types belong directly to the
 abstract type `RingElem` (resp. `FieldElem`) and their parent object types belong
 to the abstract type `Ring` (resp. `Field`). We also have the following type

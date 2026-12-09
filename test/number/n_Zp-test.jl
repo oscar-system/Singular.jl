@@ -19,8 +19,19 @@
 
    p_large = Nemo.next_prime(Nemo.ZZ(2)^70)
    F_large = Fp(p_large)
-   @test F_large isa N_ZnRing
+   @test F_large isa N_ZpField
+   @test F_large isa AbstractAlgebra.Field
+   @test elem_type(F_large) <: AbstractAlgebra.FieldElem
    @test characteristic(F_large) == p_large
+   a_large = F_large(Nemo.ZZ(2)^69 + 123)
+   @test lift(a_large) == Nemo.ZZ(2)^69 + 123
+   @test F_large(inv(a_large)*a_large) == 1
+
+   R_large, = polynomial_ring(F_large, ["x"])
+   S_large = Singular.create_ring_from_singular_ring(
+      Singular.libSingular.rCopy(R_large.ptr))
+   @test base_ring(S_large) isa N_ZpField
+   @test characteristic(base_ring(S_large)) == p_large
 
    @test_throws DomainError Fp(15)
 end

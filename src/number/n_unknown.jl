@@ -564,9 +564,15 @@ function _wrapped_coefficient_ring(R::T, cached::Bool = true) where {T <: Nemo.R
   end::rettype
 end
 
+CoefficientRing(R::Nemo.fpField, cached::Bool = true) =
+  Fp(Nemo.characteristic(R); cached=cached)
+
+CoefficientRing(R::Nemo.FpField, cached::Bool = true) =
+  Fp(Nemo.characteristic(R); cached=cached)
+
 function CoefficientRing(R::T, cached::Bool = true) where {T <: AbstractAlgebra.FinField}
   p = Nemo.characteristic(R)
-  if Nemo.order(R) == p && p > 2^29
+  if Nemo.order(R) == p
     return Fp(p; cached=cached)
   end
   return _wrapped_coefficient_ring(R, cached)

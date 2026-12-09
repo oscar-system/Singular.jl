@@ -1082,10 +1082,23 @@ end
 #
 ###############################################################################
 
+function _check_factorization_result(ptr, fallback::String)
+  callback_error = libSingular.take_factorization_callback_error()
+  if callback_error !== nothing
+    libSingular.have_error() && libSingular.get_and_clear_error()
+    throw(callback_error)
+  end
+  if ptr.cpp_object == C_NULL
+    libSingular.check_error()
+    error(fallback)
+  end
+  return ptr
+end
+
 function factor_squarefree(x::spoly)
   R = parent(x)
   br_type = typeof(base_ring(R))
-  bool = (br_type <: Union{Rationals, N_FField, N_ZpField, N_ZnRing, N_AlgExtField, N_Field})
+  bool = (br_type <: Union{Rationals, N_FField, N_ZpField, N_AlgExtField})
 
   # Check if base ring is valid
   if !bool
@@ -1093,7 +1106,9 @@ function factor_squarefree(x::spoly)
   end
 
   a = Vector{Int32}()
-  I = GC.@preserve x R Ideal(R, libSingular.singclap_sqrfree(x.ptr, a, R.ptr))
+  libSingular.take_factorization_callback_error()
+  ptr = GC.@preserve x R libSingular.singclap_sqrfree(x.ptr, a, R.ptr)
+  I = Ideal(R, _check_factorization_result(ptr, "Singular squarefree factorization failed"))
   D = Dict{typeof(I[1]), Int64}()
   n = ngens(I)
   if n == 1
@@ -1109,7 +1124,7 @@ end
 function factor(x::spoly)
   R = parent(x)
   br_type = typeof(base_ring(R))
-  bool = (br_type <: Union{Rationals, Integers, N_FField, N_ZpField, N_ZnRing, N_AlgExtField, N_Field})
+  bool = (br_type <: Union{Rationals, Integers, N_FField, N_ZpField, N_AlgExtField, N_Field})
 
   # Check if base ring is valid
   if !bool
@@ -1117,7 +1132,9 @@ function factor(x::spoly)
   end
 
   a = Vector{Int32}()
-  I = GC.@preserve x R Ideal(R, libSingular.singclap_factorize(x.ptr, a, R.ptr))
+  libSingular.take_factorization_callback_error()
+  ptr = GC.@preserve x R libSingular.singclap_factorize(x.ptr, a, R.ptr)
+  I = Ideal(R, _check_factorization_result(ptr, "Singular factorization failed"))
   D = Dict{typeof(I[1]), Int64}()
   n = ngens(I)
   if n == 1

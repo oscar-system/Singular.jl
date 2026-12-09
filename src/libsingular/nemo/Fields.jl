@@ -208,6 +208,14 @@ end
 # This intentionally handles only univariate polynomials; other coefficient
 # domains or multivariate algorithms must provide their own implementation.
 
+const factorization_callback_error = Ref{Any}(nothing)
+
+function take_factorization_callback_error()
+   err = factorization_callback_error[]
+   factorization_callback_error[] = nothing
+   return err
+end
+
 function _unwrap_nemo_field_elem(a)
    if isdefined(Singular, :FieldElemWrapper) && a isa Singular.FieldElemWrapper
       return a.data
@@ -225,13 +233,19 @@ end
 
 function _singular_univariate_to_julia(R, f)
    K = _nemo_field_for_factorization(R)
-   U, x = AbstractAlgebra.polynomial_ring(K, string(R.S[1]))
-   g = zero(U)
+   U, = AbstractAlgebra.polynomial_ring(K, string(R.S[1]))
+   terms = Tuple{AbstractAlgebra.elem_type(K), Int}[]
    for (c, v) in zip(Singular.coefficients(f), Singular.exponent_vectors(f))
       cc = GC.@preserve c julia(cast_number_to_void(c.ptr))
-      g += _unwrap_nemo_field_elem(cc)*x^v[1]
+      push!(terms, (_unwrap_nemo_field_elem(cc), v[1]))
    end
-   return g
+   isempty(terms) && return zero(U)
+
+   coeffs = [zero(K) for _ in 0:maximum(last, terms)]
+   for (c, e) in terms
+      coeffs[e + 1] = c
+   end
+   return U(coeffs)
 end
 
 function _julia_univariate_to_singular(R, f)
@@ -282,7 +296,8 @@ function nemoFieldFactorize(f_ptr::Ptr{Cvoid}, v_ptr::Ptr{Ptr{Cvoid}},
       res = GC.@preserve R f I copy_factorization_result(I.ptr, exponents,
          reinterpret(Ptr{Cvoid}, v_ptr), Int(with_exps), R.ptr, r_ptr)
       return reinterpret(Ptr{Cvoid}, res.cpp_object)
-   catch
+   catch err
+      factorization_callback_error[] = err
       return C_NULL
    end
 end

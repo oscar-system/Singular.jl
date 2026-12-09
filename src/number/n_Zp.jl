@@ -14,7 +14,7 @@ parent_type(::Type{n_Zp}) = N_ZpField
 base_ring_type(::Type{N_ZpField}) = Union{}
 
 function characteristic(R::N_ZpField)
-   return ZZ(libSingular.n_GetChar(R.ptr))
+   return ZZ(R.modulus)
 end
 
 function deepcopy_internal(a::n_Zp, dict::IdDict)
@@ -24,7 +24,7 @@ end
 
 function hash(a::n_Zp, h::UInt)
    chash = hash(characteristic(parent(a)), h)
-   ahash = hash(Int(a), h)
+   ahash = hash(BigInt(a), h)
    return xor(xor(chash, ahash), 0x77dc334c1532ce3c%UInt)
 end
 
@@ -69,7 +69,7 @@ function show(io::IO, c::N_ZpField)
 end
 
 function expressify(n::n_Zp; context = nothing)::Any
-  nn = rem(Int(n), Int(characteristic(parent(n))), RoundNearest)
+  nn = rem(BigInt(n), BigInt(characteristic(parent(n))), RoundNearest)
   return expressify(nn, context = context)
 end
 
@@ -247,8 +247,12 @@ end
 
 Random.gentype(::Type{N_ZpField}) = elem_type(N_ZpField)
 
-Random.Sampler(::Type{RNG}, R::N_ZpField, n::Random.Repetition) where {RNG<:AbstractRNG} =
-   Random.SamplerSimple(R, Random.Sampler(RNG, Int(0):Int(characteristic(R)) - 1, n))
+function Random.Sampler(::Type{RNG}, R::N_ZpField,
+                        n::Random.Repetition) where {RNG<:AbstractRNG}
+   p = BigInt(characteristic(R))
+   range = p <= typemax(Int) ? (0:Int(p) - 1) : (BigInt(0):p - 1)
+   return Random.SamplerSimple(R, Random.Sampler(RNG, range, n))
+end
 
 rand(rng::AbstractRNG, R::Random.SamplerSimple{N_ZpField}) = R[](rand(rng, R.data))
 
@@ -279,7 +283,9 @@ promote_rule(C::Type{n_Zp}, ::Type{Nemo.ZZRingElem}) = n_Zp
 
 promote_rule(C::Type{n_Zp}, ::Type{n_Z}) = n_Zp
 
-promote_rule(::Type{n_Zp}, ::Type{T}) where {T <: AbstractAlgebra.FinFieldElem} = n_Zp
+promote_rule(::Type{n_Zp}, ::Type{Nemo.fpFieldElem}) = n_Zp
+
+promote_rule(::Type{n_Zp}, ::Type{Nemo.FpFieldElem}) = n_Zp
 
 ###############################################################################
 #
@@ -311,17 +317,17 @@ end
 
 function (F::Nemo.fpField)(a::n_Zp)
    characteristic(F) == characteristic(parent(a)) || error("characteristic does not match")
-   return F(Int(a))
+   return F(Nemo.ZZ(BigInt(a)))
 end
 
 function (F::Nemo.zzModRing)(a::n_Zp)
    characteristic(F) == characteristic(parent(a)) || error("characteristic does not match")
-   return F(Int(a))
+   return F(Nemo.ZZ(BigInt(a)))
 end
 
 function (F::AbstractAlgebra.FinField)(a::n_Zp)
    characteristic(F) == characteristic(parent(a)) || error("characteristic does not match")
-   return F(Int(a))
+   return F(Nemo.ZZ(BigInt(a)))
 end
 
 
@@ -336,12 +342,16 @@ function Fp(a::IntegerLikeTypes; cached=true)
    p <= 0 && throw(DomainError(a, "prime must be positive"))
    !Nemo.is_prime(Nemo.ZZRingElem(p)) && throw(DomainError(a, "characteristic must be prime"))
 
-   if p <= typemax(Cint)
-      return N_ZpField(Int(p), cached)
-   end
-   return N_ZnRing(p, cached)
+   return N_ZpField(p, cached)
 end
 
 function Base.Int(a::n_Zp)
-   GC.@preserve a return reinterpret(Int, a.ptr.cpp_object)
+   return Int(BigInt(a))
 end
+
+function BigInt(a::n_Zp)
+   R = parent(a)
+   return GC.@preserve a R libSingular.n_GetMPZ(a.ptr, R.ptr)
+end
+
+lift(a::n_Zp) = ZZ(BigInt(a))

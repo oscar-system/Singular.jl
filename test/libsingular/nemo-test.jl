@@ -283,18 +283,18 @@ end
 
    R, (x, y) = polynomial_ring(U, ["x", "y"])
 
-   wrappedUtype = Singular.n_FieldElem{Singular.FieldElemWrapper{Nemo.FpField, Nemo.FpFieldElem}}
+   nativeUtype = Singular.n_Zp
 
    f1 = 3x*y + x^2 + 2y
    f2 = y^2 + 1
    f3 = x^2 + 2x + 1
 
    f1c = [c for c in coefficients(f1)]
-   @test f1c[1] isa wrappedUtype
+   @test f1c[1] isa nativeUtype
    @test U(f1c[1]) isa Nemo.FpFieldElem
    @test !isempty(string(f1c[1]))
    @test leading_coefficient(f1) == f1c[1]
-   @test base_ring(R)(U(3)) isa wrappedUtype
+   @test base_ring(R)(U(3)) isa nativeUtype
    @test f1 + 2 == 2 + f1
    @test f1 - 2 == -(2 - f1)
    @test 2*f1 == f1*2
@@ -325,18 +325,18 @@ end
 
    R, (x, y, dx, dy) = @inferred WeylAlgebra(U, ["x", "y"])
 
-   wrappedUtype = Singular.n_FieldElem{Singular.FieldElemWrapper{Nemo.FpField, Nemo.FpFieldElem}}
+   nativeUtype = Singular.n_Zp
 
    f1 = 3x*y + x^2 + 2y
    f2 = y^2 + 1
    f3 = x^2 + 2x + 1
 
    f1c = [c for c in coefficients(f1)]
-   @test f1c[1] isa wrappedUtype
+   @test f1c[1] isa nativeUtype
    @test U(f1c[1]) isa Nemo.FpFieldElem
    @test !isempty(string(f1c[1]))
    @test leading_coefficient(f1) == f1c[1]
-   @test base_ring(R)(U(3)) isa wrappedUtype
+   @test base_ring(R)(U(3)) isa nativeUtype
    @test f1 + 2 == 2 + f1
    @test f1 - 2 == -(2 - f1)
    @test 2*f1 == f1*2

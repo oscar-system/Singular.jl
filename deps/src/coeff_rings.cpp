@@ -95,17 +95,18 @@ ideal copy_factorization_result(ideal factors, jlcxx::ArrayRef<int> exponents,
   ring target = reinterpret_cast<ring>(target_void);
   ideal result = idrCopyR(factors, source, target);
 
-  if (with_exps != 1)
+  if (with_exps == 0 || with_exps == 2)
   {
     intvec ** v = reinterpret_cast<intvec **>(v_void);
     if (v != NULL)
     {
       const int n = si_max(1, IDELEMS(result));
+      assume(static_cast<int>(exponents.size()) == n);
       (*v) = new intvec(n);
       int * content = (*v)->ivGetVec();
       for (int i = 0; i < n; i++)
       {
-        content[i] = (i < exponents.size()) ? exponents[i] : 1;
+        content[i] = exponents[i];
       }
     }
   }
@@ -136,9 +137,6 @@ void singular_define_coeff_rings(jlcxx::Module & singular)
   // Nemo-field one, use these to copy inputs/results across the C/Julia API.
   singular.method("factorization_callback_ring_copy", [](void * r) {
     return rCopy(reinterpret_cast<ring>(r));
-  });
-  singular.method("factorization_callback_poly_copy", [](void * p, void * r) {
-    return p_Copy(reinterpret_cast<poly>(p), reinterpret_cast<ring>(r));
   });
   singular.method("factorization_callback_poly_copy_to_ring", [](void * p, void * source, ring target) {
     return prCopyR(reinterpret_cast<poly>(p), reinterpret_cast<ring>(source), target);

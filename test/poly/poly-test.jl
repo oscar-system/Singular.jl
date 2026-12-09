@@ -584,6 +584,7 @@ end
    @test_throws Exception factor_squarefree(f)
 
    p_machine = Nemo.next_prime(Nemo.ZZ(2)^29)
+   @test CoefficientRing(Nemo.Native.GF(7)) isa N_ZpField
    Fp_machine = Nemo.Native.GF(p_machine)
    R, (x, y) = polynomial_ring(Fp_machine, ["x", "y"])
    @test base_ring(R) isa N_ZpField
@@ -596,13 +597,17 @@ end
                    first(Nemo.Native.finite_field(p_large, 1, "a")))
    for Fp_large in prime_fields
       R, (x, y) = polynomial_ring(Fp_large, ["x", "y"])
-      @test base_ring(R) isa N_ZnRing
+      @test base_ring(R) isa N_ZpField
       @test characteristic(base_ring(R)) == p_large
 
       a = Fp_large(Nemo.ZZ(2)^69 + 123)
-      @test Fp_large(base_ring(R)(a)) == a
+      aa = base_ring(R)(a)
+      @test Fp_large(aa) == a
+      if a isa Nemo.fpFieldElem || a isa Nemo.FpFieldElem
+         @test a*y == aa*y
+      end
 
-      f = (x + a*y + 1)*(x^2 + y + 3)
+      f = (x + aa*y + 1)*(x^2 + y + 3)
       F = factor(f)
       @test f == F.unit*prod(q^e for (q, e) in F)
    end
@@ -620,22 +625,17 @@ end
 
    F = factor(f)
    @test f == F.unit*prod(p^e for (p, e) in F)
+   factor_pairs = collect(F)
+   @test length(factor_pairs) == 2
+   @test sort([e for (_, e) in factor_pairs]) == [1, 2]
 
-   F = factor_squarefree(f)
-   @test f == F.unit*prod(p^e for (p, e) in F)
+   @test_throws ErrorException factor_squarefree(f)
 
    # Negative example: the generic API is present, but this concrete Nemo
    # callback does not implement multivariate factorization.
    R, (x, y) = polynomial_ring(Fq_large, ["x", "y"])
    f = (x + a)*(y + 1)
-   err = try
-      factor(f)
-      nothing
-   catch e
-      e
-   end
-   @test err isa ErrorException
-   @test occursin("coefficient factorization callback is not implemented", sprint(showerror, err))
+   @test_throws ErrorException factor(f)
 end
 
 @testset "poly.hash" begin

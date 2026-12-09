@@ -169,6 +169,8 @@ function create_ring_from_singular_ring(r::libSingular.ring_ptr)
    elseif libSingular.nCoeff_is_Zp(c)
       p = Int(libSingular.n_GetChar(c))
       basering = N_ZpField(p)
+   elseif libSingular.nCoeff_is_Zp_long(c)
+      basering = N_ZpField(libSingular.n_GetCharMPZ(c))
    elseif libSingular.nCoeff_is_Z(c)
       basering = ZZ
    elseif libSingular.nCoeff_is_GF(c)

@@ -28,11 +28,11 @@
    @test F1 != F2
 
    p = parse(BigInt, "917088912668245284804231646110917")
-   Fp, = residue_ring(ZZ, p)
-   @test characteristic(Fp) == p
-   @test occursin(string(p), sprint(show, Fp))
-   @test iszero(Fp(p))
-   @test !iszero(Fp(p % BigInt(2)^30))
+   Rp, = residue_ring(ZZ, p)
+   @test characteristic(Rp) == p
+   @test occursin(string(p), sprint(show, Rp))
+   @test iszero(Rp(p))
+   @test !iszero(Rp(p % BigInt(2)^30))
 
    @test_throws DomainError residue_ring(ZZ, -rand(1:99))
 

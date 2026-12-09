@@ -271,8 +271,6 @@ promote_rule(C::Type{n_Zn}, ::Type{Nemo.ZZRingElem}) = n_Zn
 
 promote_rule(C::Type{n_Zn}, ::Type{n_Z}) = n_Zn
 
-promote_rule(::Type{n_Zn}, ::Type{T}) where {T <: AbstractAlgebra.FinFieldElem} = n_Zn
-
 ###############################################################################
 #
 #   Parent call functions
