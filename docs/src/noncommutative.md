@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Noncommutative algebras
 
 Singular.jl allows the creation of various noncommutative algebras over any of

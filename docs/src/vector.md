@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Free modules and vectors
 
 As generators of finitely generated modules in Singular.jl are given as submodule of

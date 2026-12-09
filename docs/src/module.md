@@ -1,11 +1,4 @@
 ```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
-```@meta
 DocTestSetup = quote
   using Singular
   using Singular: polynomial_ring, vector, std, reduce

@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Quotient Rings
 
 Quotient rings $Q = R/I$ in Singular.jl are constructed with the constructor

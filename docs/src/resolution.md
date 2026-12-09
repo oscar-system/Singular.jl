@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Resolutions
 
 Functions for creating free resolutions of modules and ideals in Singular.jl return a

@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Rational field
 
 Singular.jl provides rational numbers via Singular's `n_Q` type.

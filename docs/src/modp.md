@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Integers mod p
 
 Integers mod a prime $p$ are implemented via the Singular `n_Zp` type for any positive

@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Interpreter Functionality
 
 Singular.jl provides limited access to the functionality of the Singular

@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Multivariate polynomials
 
 Singular.jl allows the creation of multivariate polynomials over any of the coefficient
