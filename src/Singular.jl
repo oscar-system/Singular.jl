@@ -80,9 +80,6 @@ include("setup.jl")
 
 const binSingular = Singular_jll.Singular_path
 
-const _libsingular_julia = Ref(Setup.locate_libsingular())
-libsingular_julia() = _libsingular_julia[]
-
 const libflint = Nemo.libflint
 
 const mapping_types_reversed = Dict{Symbol, Int64}()
@@ -106,7 +103,7 @@ include("AbstractTypes.jl")
 
 include("LibSingular.jl")
 
-import .libSingular: call_interpreter
+import .libSingular: call_interpreter, libsingular_julia
 
 include("Number.jl")
 
@@ -173,8 +170,6 @@ function __init__()
    if Sys.iswindows()
       windows_error()
    end
-
-   _libsingular_julia[] = Setup.locate_libsingular()
 
    # Initialise Singular
    ENV["SINGULAR_EXECUTABLE"] = binSingular
