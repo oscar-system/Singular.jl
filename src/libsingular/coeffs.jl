@@ -19,6 +19,15 @@ function n_GetMPZ(s::number_ptr, r::coeffs_ptr)
    return res
 end
 
+function n_GetCharMPZ(r::coeffs_ptr)
+   res = Nemo.@new_struct(BigInt)
+   GC.@preserve res r begin
+      n_GetCharMPZ_internal(pointer_from_objref(res), r)
+      finalizer(cglobal((:__gmpz_clear, Base.GMP.libgmp)), res)
+   end
+   return res
+end
+
 # write a number to a Singular string
 function n_Write(n::number_ptr, cf::coeffs_ptr, bShortOut::Bool = false)
    d = Int(bShortOut)

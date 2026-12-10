@@ -15,6 +15,8 @@ end
 const _libsingular_julia = Ref(Setup.locate_libsingular())
 libsingular_julia() = _libsingular_julia[]
 
+const Singular = parentmodule(@__MODULE__)
+
 @wrapmodule(libsingular_julia)
 
 function __init__()

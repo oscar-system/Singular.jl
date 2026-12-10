@@ -169,6 +169,8 @@ function create_ring_from_singular_ring(r::libSingular.ring_ptr)
    elseif libSingular.nCoeff_is_Zp(c)
       p = Int(libSingular.n_GetChar(c))
       basering = N_ZpField(p)
+   elseif libSingular.nCoeff_is_Zp_long(c)
+      basering = N_ZpField(libSingular.n_GetCharMPZ(c))
    elseif libSingular.nCoeff_is_Z(c)
       basering = ZZ
    elseif libSingular.nCoeff_is_GF(c)
@@ -195,7 +197,7 @@ function create_ring_from_singular_ring(r::libSingular.ring_ptr)
       cf = libSingular.nCopyCoeff(c)
       data_ptr = libSingular.nGetCoeffData(cf)
       R = unsafe_pointer_to_objref(data_ptr)
-      basering = CoefficientRing(R)  # FIXME: should we set cache=false ?
+      basering = _wrapped_coefficient_ring(R)  # FIXME: should we set cache=false ?
    else
       basering = N_UnknownSingularCoefficientRing(libSingular.nCopyCoeff(c))
    end
