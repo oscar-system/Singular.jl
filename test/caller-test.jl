@@ -134,6 +134,15 @@ end
     end
 end
 
+@testset "caller restores degree and multiplicity bounds" begin
+    # A Julia exception in a coefficient callback unwinds the native interpreter.
+    # Isolate that interpreter from the rest of the caller tests.
+    script = joinpath(@__DIR__, "caller_bounds.jl")
+    project = dirname(Base.active_project())
+    cmd = `$(Base.julia_cmd()) --startup-file=no --project=$project $script`
+    @test success(pipeline(cmd; stdout=stdout, stderr=stderr))
+end
+
 @testset "caller.LibFinvar" begin
    Qw, (w,) = FunctionField(QQ, ["w"])
    K, w = AlgebraicExtensionField(Qw, w^2+w+1)

@@ -9,6 +9,12 @@ import Singular.AbstractAlgebra
 import Singular.Nemo
 
 using Test
+using Libdl: dllist
+
+@testset "selected native wrapper is loaded" begin
+    wrapper = Singular.libsingular_julia()
+    @test any(path -> isfile(path) && samefile(path, wrapper), dllist())
+end
 
 include("Aqua.jl")
 include("ClosureBoxes.jl")

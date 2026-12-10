@@ -19,12 +19,16 @@ extern int inerror;
 static void restore_singular_state_after_error(
     const BITSET saved_options,
     const BITSET saved_verbose_options,
+    const int    saved_deg_bound,
+    const int    saved_mult_bound,
     const ring   saved_ring,
     const BITSET saved_ring_options,
     const ring   call_ring,
     const BITSET saved_call_ring_options)
 {
   SI_RESTORE_OPT(saved_options, saved_verbose_options);
+  Kstd1_deg = saved_deg_bound;
+  Kstd1_mu = saved_mult_bound;
   if (saved_ring != nullptr)
     saved_ring->options = saved_ring_options;
   if (call_ring != nullptr)
@@ -301,6 +305,8 @@ jl_value_t * call_singular_library_procedure(std::string                   s,
 {
   const BITSET saved_options = si_opt_1;
   const BITSET saved_verbose_options = si_opt_2;
+  const int saved_deg_bound = Kstd1_deg;
+  const int saved_mult_bound = Kstd1_mu;
   const ring saved_ring = currRing;
   const BITSET saved_ring_options = saved_ring == nullptr ? 0 : saved_ring->options;
   const BITSET saved_call_ring_options = r == nullptr ? 0 : r->options;
@@ -331,6 +337,8 @@ jl_value_t * call_singular_library_procedure(std::string                   s,
     si_reset_signals();
     restore_singular_state_after_error(saved_options,
                                        saved_verbose_options,
+                                       saved_deg_bound,
+                                       saved_mult_bound,
                                        saved_ring,
                                        saved_ring_options,
                                        r,
@@ -342,6 +350,8 @@ jl_value_t * call_singular_library_procedure(std::string                   s,
   {
     restore_singular_state_after_error(saved_options,
                                        saved_verbose_options,
+                                       saved_deg_bound,
+                                       saved_mult_bound,
                                        saved_ring,
                                        saved_ring_options,
                                        r,
