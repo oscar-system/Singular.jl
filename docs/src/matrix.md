@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Matrices
 
 Singular internally allows for matrices over polynomial rings to be created extremely

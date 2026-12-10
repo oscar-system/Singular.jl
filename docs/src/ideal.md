@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Ideals
 
 Singular.jl allows the creation of ideals over a Singular polynomial ring. These are

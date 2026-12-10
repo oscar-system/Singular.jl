@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Getting Started
 
 Singular.jl is a Julia interface to the Singular computer algebra system. It was

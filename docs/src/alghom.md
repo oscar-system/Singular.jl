@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Algebra Homomorphisms
 
 Singular.jl allows the creation of algebra homomorphisms of Singular polynomial rings

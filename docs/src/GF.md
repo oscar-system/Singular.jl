@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Finite fields
 
 Finite fields are implemented via the Singular `n_GF` type for any characteristic and

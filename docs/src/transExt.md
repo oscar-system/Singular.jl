@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Function fields
 
 Function fields are implemented via the Singular `n_transExt` type for prime fields of any characteristic.

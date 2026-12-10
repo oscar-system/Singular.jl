@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Nemo rings and fields
 
 Any type that satisfies AbstractAlgebra.jl Ring or Field interface, such as all Nemo

@@ -10,6 +10,7 @@ makedocs(
          warnonly = true,
          clean = true,
          doctest = true,
+         meta = Singular.docmeta(),
          pages    = [
              "index.md",
              "Coefficient rings" => [

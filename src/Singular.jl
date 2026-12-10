@@ -89,6 +89,15 @@ const mapping_types_reversed = Dict{Symbol, Int64}()
 
 const VERSION_NUMBER = Base.pkgversion(@__MODULE__)
 
+# Defaults for the `@meta` settings of every documentation page, passed to
+# Documenter's `makedocs` and `doctest` so that no page has to repeat them.
+function docmeta()
+   return Dict(
+      :CurrentModule => Singular,
+      :DocTestSetup => :(using Singular),
+   )
+end
+
 
 ###############################################################################
 #

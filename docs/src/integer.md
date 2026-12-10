@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Integers
 
 The default integer type in Singular.jl is the Singular `n_Z` integer type.

@@ -1,10 +1,3 @@
-```@meta
-CurrentModule = Singular
-DocTestSetup = quote
-  using Singular
-end
-```
-
 # Integers mod n
 
 Integers mod $n$ are implemented via the Singular `n_Zn` type for any positive modulus
