@@ -216,6 +216,14 @@ void singular_define_coeffs(jlcxx::Module & Singular)
     return bool(nCoeff_is_Zp(n));
   });
 
+  Singular.method("nCoeff_is_Zp_long", [](coeffs n) {
+    return bool(nCoeff_is_Zp_long(n));
+  });
+
+  Singular.method("n_GetCharMPZ_internal", [](void * ptr, coeffs n) {
+    mpz_init_set(reinterpret_cast<mpz_ptr>(ptr), n->modNumber);
+  });
+
   Singular.method("nCoeff_is_Q", [](coeffs n) {
     return bool(nCoeff_is_Q(n));
   });

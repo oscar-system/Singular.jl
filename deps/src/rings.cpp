@@ -516,6 +516,13 @@ void singular_define_rings(jlcxx::Module & Singular)
     rChangeCurrRing(r);
     intvec * v = NULL;
     ideal    I = singclap_sqrfree(pCopy(p), &v, 0, currRing);
+    if (I == NULL || v == NULL)
+    {
+      if (v != NULL) delete v;
+      if (I != NULL) id_Delete(&I, r);
+      rChangeCurrRing(origin);
+      return static_cast<ideal>(NULL);
+    }
     int *    content = v->ivGetVec();
     for (int i = 0; i < v->length(); i++)
     {
@@ -531,6 +538,13 @@ void singular_define_rings(jlcxx::Module & Singular)
     rChangeCurrRing(r);
     intvec * v = NULL;
     ideal    I = singclap_factorize(p_Copy(p, r), &v, 0, r);
+    if (I == NULL || v == NULL)
+    {
+      if (v != NULL) delete v;
+      if (I != NULL) id_Delete(&I, r);
+      rChangeCurrRing(origin);
+      return static_cast<ideal>(NULL);
+    }
     int *    content = v->ivGetVec();
     for (int i = 0; i < v->length(); i++)
     {

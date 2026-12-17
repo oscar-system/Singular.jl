@@ -118,6 +118,7 @@ mutable struct N_ZnRing <: Ring
    ptr::libSingular.coeffs_ptr
    from_n_Z::Ptr{Nothing}
    to_n_Z::Ptr{Nothing}
+   modulus::BigInt
    refcount::Int
 
    function N_ZnRing(n::BigInt, cached::Bool = true)
@@ -126,7 +127,8 @@ mutable struct N_ZnRing <: Ring
          info = ZnmInfo(n, UInt(1))
          GC.@preserve info begin
             ptr = libSingular.nInitChar(libSingular.n_Zn, pointer_from_objref(info))
-            d = new(ptr, libSingular.n_SetMap(ZZ.ptr, ptr), libSingular.n_SetMap(ptr, ZZ.ptr), 1)
+            d = new(ptr, libSingular.n_SetMap(ZZ.ptr, ptr),
+                    libSingular.n_SetMap(ptr, ZZ.ptr), BigInt(n), 1)
          end
          finalizer(_Ring_finalizer, d)
          return d
@@ -159,19 +161,27 @@ n_Zn(c::N_ZnRing, n::n_Z) = n_Zn(c, libSingular.nApplyMapFunc(c.from_n_Z, n.ptr,
 #
 ###############################################################################
 
-const N_ZpFieldID = Dict{Int, Field}()
+const N_ZpFieldID = Dict{BigInt, Field}()
 
 mutable struct N_ZpField <: Field
    ptr::libSingular.coeffs_ptr
    from_n_Z::Ptr{Nothing}
    to_n_Z::Ptr{Nothing}
+   modulus::BigInt
    refcount::Int
 
-   function N_ZpField(n::Int, cached::Bool = true)
-      return AbstractAlgebra.get_cached!(N_ZpFieldID, n, cached) do
-         ptr = libSingular.nInitChar(libSingular.n_Zp, Ptr{Nothing}(n))
+   function N_ZpField(n::IntegerLikeTypes, cached::Bool = true)
+      p = BigInt(n)
+      return AbstractAlgebra.get_cached!(N_ZpFieldID, p, cached) do
+         if p <= typemax(Cint)
+            ptr = libSingular.nInitChar(libSingular.n_Zp, Ptr{Nothing}(Int(p)))
+         else
+            info = ZnmInfo(p, UInt(1))
+            ptr = GC.@preserve info libSingular.nInitChar(
+               libSingular.n_Zn, pointer_from_objref(info))
+         end
          d = new(ptr, libSingular.n_SetMap(ZZ.ptr, ptr),
-              libSingular.n_SetMap(ptr, ZZ.ptr), 1)
+              libSingular.n_SetMap(ptr, ZZ.ptr), p, 1)
          finalizer(_Ring_finalizer, d)
          return d
       end::N_ZpField
@@ -495,4 +505,3 @@ mutable struct n_unknownsingularcoefficient <: Nemo.RingElem
       return a
    end
 end
-
